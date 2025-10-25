@@ -32,6 +32,13 @@ DynaLearn is a brain-inspired continual-learning playground that fits in a singl
 - `python -m dynalearn.main train --config custom.yaml` - Point the CLI at your own configuration (LoRA sizes, replay mix, task definitions, etc.).
 - `python -m dynalearn.main eval --log-path outputs/<timestamp>/eval_log.json` - Pretty-print a saved evaluation log.
 
+## Plotting
+After any run, generate figures (retention heatmap, BWT/FWT over stages, FAISS ratio):
+```bash
+python scripts/report_curves.py outputs/$(ls -t outputs | head -1)/eval_log.json
+# outputs to reports/retention_heatmap.png, reports/bwt_fwt_curves.png, reports/faiss_ratio.png
+```
+
 ## Next Steps
 1. Swap in your own sequential datasets by extending `src/dynalearn/envs/text_tasks.py` and wiring them through the YAML `tasks` block.
 2. Experiment with adapter growth and pruning thresholds in `neurogenesis` to explore utility-driven skill management.

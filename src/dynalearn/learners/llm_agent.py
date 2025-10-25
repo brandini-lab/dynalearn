@@ -217,6 +217,10 @@ class LLMAgent:
 
     @torch.no_grad()
     def embed_texts(self, texts: Sequence[str]) -> np.ndarray:
+        """
+        Embed texts using LM hidden states (mean-pooled last layer).
+        Better than input embeddings as they capture contextual information.
+        """
         if not texts:
             return np.zeros((0, self.embedding_dim), dtype=np.float32)
 
@@ -228,18 +232,31 @@ class LLMAgent:
             return_tensors="pt",
         )
         tokens = {k: v.to(self.device) for k, v in tokens.items()}
-        embeddings = self.model.base_model.get_input_embeddings()(tokens["input_ids"])
-        mask = tokens["attention_mask"].unsqueeze(-1)
-        summed = (embeddings * mask).sum(dim=1)
+        
+        # Forward pass with hidden states
+        self.model.eval()
+        outputs = self.model.base_model(
+            **tokens,
+            output_hidden_states=True,
+        )
+        
+        # Extract last hidden layer
+        last_hidden = outputs.hidden_states[-1]  # (batch, seq_len, hidden_dim)
+        
+        # Mean pool with attention mask
+        mask = tokens["attention_mask"].unsqueeze(-1)  # (batch, seq_len, 1)
+        summed = (last_hidden * mask).sum(dim=1)
         counts = mask.sum(dim=1).clamp(min=1)
         averaged = summed / counts
+        
+        # Normalize to unit vectors
         normalized = torch.nn.functional.normalize(averaged, dim=-1)
         return normalized.cpu().numpy().astype(np.float32)
 
     @property
     def embedding_dim(self) -> int:
-        emb = self.model.base_model.get_input_embeddings()
-        return emb.embedding_dim
+        """Return hidden dimension for LM hidden state embeddings."""
+        return self.model.config.hidden_size
 
     def parameters_for_ewc(self) -> Dict[str, torch.nn.Parameter]:
         return {n: p for n, p in self.model.named_parameters() if p.requires_grad}

@@ -12,6 +12,7 @@ from torch.utils.data import DataLoader
 
 from .brain import BasalGanglia, Hippocampus, Neurogenesis, PrefrontalCortex
 from .envs.text_tasks import toy_text_tasks
+from .envs.stream_text import stream_text_tasks
 from .eval.metrics import compute_bwt_fwt
 from .learners.ewc import EWC
 from .learners.llm_agent import LLMAgent, TextDataset
@@ -35,6 +36,9 @@ def build_tasks(tasks_id: str, tasks_cfg: Dict) -> Dict[str, List[str]]:
     if tasks_id == "toy_text":
         spec = tasks_cfg.get("toy_text", {})
         return toy_text_tasks(n_per_task=spec.get("n_per_task", 200))
+    elif tasks_id == "stream_text":
+        spec = tasks_cfg.get("stream_text", {})
+        return stream_text_tasks(n_per_task=spec.get("n_per_task", 500))
     raise ValueError(f"Unknown task spec {tasks_id}")
 
 
@@ -75,9 +79,12 @@ def run_train(args: argparse.Namespace) -> None:
 
     hippocampus = Hippocampus(dim=memory_cfg.get("dim", agent.embedding_dim))
     replay_buffer = ReplayBuffer(capacity=replay_cfg.get("capacity", 2048))
+    pfc_cfg = cfg.get("prefrontal", {})
     prefrontal = PrefrontalCortex(
         replay_ratio=replay_cfg.get("ratio", 0.3),
         hippo_priority=hippo_priority,
+        ucb_c=pfc_cfg.get("ucb_c", 1.0),
+        use_ucb=pfc_cfg.get("use_ucb", False),
     )
     basal = BasalGanglia(mode=mode)
     neuro = Neurogenesis(**neuro_cfg)
@@ -189,11 +196,34 @@ def run_train(args: argparse.Namespace) -> None:
 
         score = 1.0 / (1.0 + eval_perplexities[task_name])
         _, _ = neuro.consider(adapter, score)
-        pruned = neuro.prune(protected=[agent.base_adapter, adapter])
+        
+        # Compute retention gain for utility-based neurogenesis
+        retention_gain = 0.0
+        if task_index > 0:
+            # Measure improvement on past tasks
+            past_perfs = []
+            for past_task in task_order[:task_index]:
+                if not adapter_missing.get(past_task, True):
+                    past_perfs.append(1.0 / (1.0 + eval_perplexities[past_task]))
+            if past_perfs:
+                retention_gain = sum(past_perfs) / len(past_perfs)
+        
+        neuro.update_retention_gain(adapter, retention_gain)
+        neuro.update_utilities()
+        
+        # Update UCB reward (retention_gain as reward signal)
+        if pfc_cfg.get("use_ucb", False):
+            prefrontal.update_reward(task_name, retention_gain)
+        
+        # Prune adapters below utility threshold
+        pruned = neuro.prune_by_utility(protected=[agent.base_adapter, adapter])
+        adapters_pruned = len(pruned)
         for adapter_name in pruned:
             if agent.delete_adapter(adapter_name):
                 basal.drop_adapter(adapter_name)
 
+        faiss_ratio = replay_mix["hippocampus"] / max(1, sum(replay_mix.values()))
+        adapter_utilities = neuro.get_utilities()
         log_kv(
             title=f"After {task_name}",
             avg_loss=f"{avg_loss:.4f}",
@@ -201,8 +231,10 @@ def run_train(args: argparse.Namespace) -> None:
             replay_size=str(len(replay_buffer)),
             hippocampus=str(hippocampus.size()),
             adapters=",".join(agent.adapters()),
+            adapters_pruned=str(adapters_pruned),
             replay_faiss_k=str(replay_mix["hippocampus"]),
             replay_buffer_k=str(replay_mix["buffer"]),
+            faiss_ratio=f"{faiss_ratio:.3f}",
         )
 
         eval_log[task_name] = {
@@ -214,7 +246,12 @@ def run_train(args: argparse.Namespace) -> None:
             "score": score,
             "replay_faiss_k": replay_mix["hippocampus"],
             "replay_buffer_k": replay_mix["buffer"],
+            "faiss_ratio": faiss_ratio,
             "adapter_missing": adapter_missing,
+            "adapters_pruned": adapters_pruned,
+            "adapter_utilities": adapter_utilities,
+            "retention_gain": retention_gain,
+            "ucb_scores": prefrontal.last_ucb_scores if pfc_cfg.get("use_ucb", False) else {},
             "bwt": stage_metrics["bwt"],
             "fwt": stage_metrics["fwt"],
         }

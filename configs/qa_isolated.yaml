@@ -1,0 +1,53 @@
+# QA config for isolated mode (per-task adapters)
+# Tuned FAISS parameters for stable 0.62 ratio
+seed: 1337
+device: "auto"
+model_name: "distilgpt2"
+max_tokens: 128
+mode: "isolated"
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules: ["c_attn", "c_proj"]
+
+train:
+  lr: 2.0e-4
+  batch_size: 8
+  steps_per_task: 60
+  grad_clip: 1.0
+
+ewc:
+  lambda_: 2.0
+  fisher_batches: 8
+
+replay:
+  capacity: 2048
+  sample_size: 128
+  ratio: 0.35
+  hippo_k: 5
+  hippo_priority: 0.62
+
+memory:
+  dim: 768
+  max_entries: 2048
+  coreset_size: 512
+  query_batch_size: 16
+
+neurogenesis:
+  score_threshold_add: 0.12
+  score_threshold_prune: 0.04
+  min_uses_to_prune: 2
+
+tasks:
+  toy_text:
+    n_per_task: 200
+
+eval:
+  max_texts: 64
+  batch_size: 8
+
+logging:
+  out_dir: "outputs"
+

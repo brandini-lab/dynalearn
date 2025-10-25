@@ -1,0 +1,99 @@
+{
+  "task_A": {
+    "perplexity": {
+      "task_A": 33.55165827488329,
+      "task_B": 1233.5424909974852,
+      "task_C": 3383.957605629811
+    },
+    "ewc_penalty_mean": 0.0,
+    "replay_buffer_size": 200,
+    "hippocampus_size": 200,
+    "adapters": [
+      "default",
+      "adapter_shared"
+    ],
+    "score": 0.028942170938491024,
+    "replay_faiss_k": 0,
+    "replay_buffer_k": 0,
+    "faiss_ratio": 0.0,
+    "adapter_missing": {
+      "task_A": false,
+      "task_B": false,
+      "task_C": false
+    },
+    "adapters_pruned": 0,
+    "adapter_utilities": {
+      "adapter_shared": 0.1
+    },
+    "retention_gain": 0.0,
+    "ucb_scores": {},
+    "bwt": NaN,
+    "fwt": NaN
+  },
+  "task_B": {
+    "perplexity": {
+      "task_A": 10.143841628979539,
+      "task_B": 287.6585590878258,
+      "task_C": 1368.5062079047104
+    },
+    "ewc_penalty_mean": 2.3701852224652006e-05,
+    "replay_buffer_size": 400,
+    "hippocampus_size": 400,
+    "adapters": [
+      "default",
+      "adapter_shared"
+    ],
+    "score": 0.003464300532643292,
+    "replay_faiss_k": 79,
+    "replay_buffer_k": 49,
+    "faiss_ratio": 0.6171875,
+    "adapter_missing": {
+      "task_A": false,
+      "task_B": false,
+      "task_C": false
+    },
+    "adapters_pruned": 0,
+    "adapter_utilities": {
+      "adapter_shared": 0.18973566147956572
+    },
+    "retention_gain": 0.08973566147956571,
+    "ucb_scores": {},
+    "bwt": 23.40781664590375,
+    "fwt": NaN
+  },
+  "task_C": {
+    "perplexity": {
+      "task_A": 8.434020237218128,
+      "task_B": 78.27344895987773,
+      "task_C": 157.35652932401842
+    },
+    "ewc_penalty_mean": 3.459291351859406e-05,
+    "replay_buffer_size": 600,
+    "hippocampus_size": 600,
+    "adapters": [
+      "default",
+      "adapter_shared"
+    ],
+    "score": 0.006314864339782717,
+    "replay_faiss_k": 79,
+    "replay_buffer_k": 49,
+    "faiss_ratio": 0.6171875,
+    "adapter_missing": {
+      "task_A": false,
+      "task_B": false,
+      "task_C": false
+    },
+    "adapters_pruned": 0,
+    "adapter_utilities": {
+      "adapter_shared": 0.15930695633829123
+    },
+    "retention_gain": 0.05930695633829123,
+    "ucb_scores": {},
+    "bwt": 117.2513740828066,
+    "fwt": NaN
+  },
+  "summary": {
+    "bwt": 70.32959536435519,
+    "fwt": 1007.7256988625503
+  }
+}

@@ -31,6 +31,12 @@ neurogenesis:
   score_threshold_add: 0.12
   score_threshold_prune: 0.04
   min_uses_to_prune: 2
+  add_threshold: 0.12
+  prune_threshold: 0.03
+  cooldown_steps: 50
+prefrontal:
+  ucb_c: 1.0
+  use_ucb: false
 tasks:
   toy_text:
     n_per_task: 200

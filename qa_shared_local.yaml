@@ -1,0 +1,50 @@
+device: auto
+eval:
+  batch_size: 8
+  max_texts: 64
+ewc:
+  fisher_batches: 8
+  lambda_: 2.0
+logging:
+  out_dir: outputs
+lora:
+  alpha: 16
+  dropout: 0.05
+  r: 8
+  target_modules:
+  - c_attn
+  - c_proj
+max_tokens: 128
+memory:
+  coreset_size: 512
+  dim: 768
+  max_entries: 2048
+  query_batch_size: 16
+mode: shared
+model_name: distilgpt2
+neurogenesis:
+  add_threshold: 0.12
+  cooldown_steps: 50
+  min_uses_to_prune: 2
+  prune_threshold: 0.03
+  score_threshold_add: 0.12
+  score_threshold_prune: 0.04
+prefrontal:
+  ucb_c: 1.0
+  use_ucb: false
+replay:
+  capacity: 2048
+  hippo_k: 5
+  hippo_priority: 0.62
+  query_batch_size: 16
+  ratio: 0.35
+  sample_size: 128
+seed: 1337
+tasks:
+  toy_text:
+    n_per_task: 200
+train:
+  batch_size: 8
+  grad_clip: 1.0
+  lr: 0.0002
+  steps_per_task: 30

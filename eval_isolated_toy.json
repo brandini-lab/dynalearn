@@ -1,0 +1,105 @@
+{
+  "task_A": {
+    "perplexity": {
+      "task_A": 33.55165827488329,
+      "task_B": NaN,
+      "task_C": NaN
+    },
+    "ewc_penalty_mean": 0.0,
+    "replay_buffer_size": 200,
+    "hippocampus_size": 200,
+    "adapters": [
+      "default",
+      "adapter_task_A"
+    ],
+    "score": 0.028942170938491024,
+    "replay_faiss_k": 0,
+    "replay_buffer_k": 0,
+    "faiss_ratio": 0.0,
+    "adapter_missing": {
+      "task_A": false,
+      "task_B": true,
+      "task_C": true
+    },
+    "adapters_pruned": 0,
+    "adapter_utilities": {
+      "adapter_task_A": 0.1
+    },
+    "retention_gain": 0.0,
+    "ucb_scores": {},
+    "bwt": NaN,
+    "fwt": NaN
+  },
+  "task_B": {
+    "perplexity": {
+      "task_A": 33.55165827488329,
+      "task_B": 481.5438822160103,
+      "task_C": NaN
+    },
+    "ewc_penalty_mean": 0.0,
+    "replay_buffer_size": 400,
+    "hippocampus_size": 400,
+    "adapters": [
+      "default",
+      "adapter_task_A",
+      "adapter_task_B"
+    ],
+    "score": 0.0020723503848140198,
+    "replay_faiss_k": 79,
+    "replay_buffer_k": 49,
+    "faiss_ratio": 0.6171875,
+    "adapter_missing": {
+      "task_A": false,
+      "task_B": false,
+      "task_C": true
+    },
+    "adapters_pruned": 0,
+    "adapter_utilities": {
+      "adapter_task_A": 0.05,
+      "adapter_task_B": 0.07894217093849103
+    },
+    "retention_gain": 0.028942170938491024,
+    "ucb_scores": {},
+    "bwt": 0.0,
+    "fwt": NaN
+  },
+  "task_C": {
+    "perplexity": {
+      "task_A": 33.55165827488329,
+      "task_B": 481.5438822160103,
+      "task_C": 907.8976538007516
+    },
+    "ewc_penalty_mean": 0.0,
+    "replay_buffer_size": 600,
+    "hippocampus_size": 600,
+    "adapters": [
+      "default",
+      "adapter_task_A",
+      "adapter_task_B",
+      "adapter_task_C"
+    ],
+    "score": 0.0011002338886213253,
+    "replay_faiss_k": 79,
+    "replay_buffer_k": 49,
+    "faiss_ratio": 0.6171875,
+    "adapter_missing": {
+      "task_A": false,
+      "task_B": false,
+      "task_C": false
+    },
+    "adapters_pruned": 0,
+    "adapter_utilities": {
+      "adapter_task_A": 0.03333333333333333,
+      "adapter_task_B": 0.06227550427182436,
+      "adapter_task_C": 0.04884059399498586
+    },
+    "retention_gain": 0.015507260661652523,
+    "ucb_scores": {},
+    "bwt": 0.0,
+    "fwt": NaN
+  },
+  "summary": {
+    "bwt": 0.0,
+    "fwt": NaN
+  }
+}

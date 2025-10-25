@@ -14,6 +14,7 @@ src/dynalearn/brain/hippocampus.py
 src/dynalearn/brain/neurogenesis.py
 src/dynalearn/brain/prefrontal.py
 src/dynalearn/envs/__init__.py
+src/dynalearn/envs/stream_text.py
 src/dynalearn/envs/text_tasks.py
 src/dynalearn/eval/__init__.py
 src/dynalearn/eval/metrics.py
